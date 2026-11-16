@@ -2,9 +2,11 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
-use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\AdminOrderController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\ShippingServiceController;
+use App\Http\Controllers\Admin\StockController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
@@ -12,24 +14,15 @@ use App\Http\Controllers\CustomerOrderController;
 use App\Http\Controllers\ProductCatalogController;
 use Illuminate\Support\Facades\Route;
 
-
-// ==========================================
-// HALAMAN UTAMA DAN KATALOG PRODUK
-// ==========================================
-
+// Halaman utama dan katalog produk
 Route::get('/', [ProductCatalogController::class, 'index'])
     ->name('shop.index');
 
 Route::get('/produk/{product:slug}', [ProductCatalogController::class, 'show'])
     ->name('shop.show');
 
-
-// ==========================================
-// LOGIN DAN REGISTER
-// ==========================================
-
+// Login dan Register
 Route::middleware('guest')->group(function () {
-
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
 
@@ -41,23 +34,14 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/register', [AuthController::class, 'register'])
         ->name('register.store');
-
 });
 
-
-// ==========================================
-// LOGOUT
-// ==========================================
-
+// Logout
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-
-// ==========================================
-// KERANJANG, CHECKOUT, DAN PESANAN CUSTOMER
-// ==========================================
-
+// Keranjang, Checkout, dan Pesanan Customer
 Route::middleware(['auth', 'role:customer'])->group(function () {
 
     // Keranjang
@@ -73,7 +57,6 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::delete('/keranjang/{product}', [CartController::class, 'destroy'])
         ->name('cart.destroy');
 
-
     // Checkout
     Route::get('/checkout', [CheckoutController::class, 'index'])
         ->name('checkout.index');
@@ -81,30 +64,23 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/checkout', [CheckoutController::class, 'store'])
         ->name('checkout.store');
 
-
     // Pesanan Customer
     Route::get('/pesanan', [CustomerOrderController::class, 'index'])
         ->name('orders.index');
 
     Route::get('/pesanan/{order}', [CustomerOrderController::class, 'show'])
         ->name('orders.show');
-
 });
 
-
-// ==========================================
-// ROUTES ADMIN
-// ==========================================
-
+// Route Admin
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'role:admin'])
     ->group(function () {
 
-        // Dashboard Admin
+        // Dashboard
         Route::get('/', [DashboardController::class, 'index'])
             ->name('dashboard');
-
 
         // Kategori
         Route::get('/categories', [CategoryController::class, 'index'])
@@ -119,16 +95,34 @@ Route::prefix('admin')
         Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])
             ->name('categories.destroy');
 
-
-        // Produk Admin
+        // Produk
         Route::resource('products', AdminProductController::class)
             ->except('show');
 
+        // Stok
+        Route::get('/stock', [StockController::class, 'index'])
+            ->name('stock.index');
 
-        // ==================================
-        // TRANSAKSI ADMIN (M7.4)
-        // ==================================
+        Route::get('/stock/create', [StockController::class, 'create'])
+            ->name('stock.create');
 
+        Route::post('/stock', [StockController::class, 'store'])
+            ->name('stock.store');
+
+        // Shipping
+        Route::get('/shipping', [ShippingServiceController::class, 'index'])
+            ->name('shipping.index');
+
+        Route::post('/shipping', [ShippingServiceController::class, 'store'])
+            ->name('shipping.store');
+
+        Route::put('/shipping/{shippingService}', [ShippingServiceController::class, 'update'])
+            ->name('shipping.update');
+
+        Route::delete('/shipping/{shippingService}', [ShippingServiceController::class, 'destroy'])
+            ->name('shipping.destroy');
+
+        // Transaksi Admin
         Route::get('/orders', [AdminOrderController::class, 'index'])
             ->name('orders.index');
 
@@ -141,4 +135,6 @@ Route::prefix('admin')
         Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])
             ->name('orders.status');
 
+        Route::patch('/orders/{order}/cancel', [AdminOrderController::class, 'cancel'])
+            ->name('orders.cancel');
     });
