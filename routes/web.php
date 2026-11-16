@@ -3,6 +3,8 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
@@ -10,15 +12,24 @@ use App\Http\Controllers\CustomerOrderController;
 use App\Http\Controllers\ProductCatalogController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman utama dan katalog produk
+
+// ==========================================
+// HALAMAN UTAMA DAN KATALOG PRODUK
+// ==========================================
+
 Route::get('/', [ProductCatalogController::class, 'index'])
     ->name('shop.index');
 
 Route::get('/produk/{product:slug}', [ProductCatalogController::class, 'show'])
     ->name('shop.show');
 
-// Route Login dan Register
+
+// ==========================================
+// LOGIN DAN REGISTER
+// ==========================================
+
 Route::middleware('guest')->group(function () {
+
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
 
@@ -30,14 +41,23 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/register', [AuthController::class, 'register'])
         ->name('register.store');
+
 });
 
-// Route Logout
+
+// ==========================================
+// LOGOUT
+// ==========================================
+
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// Route Keranjang, Checkout, dan Pesanan Customer
+
+// ==========================================
+// KERANJANG, CHECKOUT, DAN PESANAN CUSTOMER
+// ==========================================
+
 Route::middleware(['auth', 'role:customer'])->group(function () {
 
     // Keranjang
@@ -53,6 +73,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::delete('/keranjang/{product}', [CartController::class, 'destroy'])
         ->name('cart.destroy');
 
+
     // Checkout
     Route::get('/checkout', [CheckoutController::class, 'index'])
         ->name('checkout.index');
@@ -60,20 +81,32 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/checkout', [CheckoutController::class, 'store'])
         ->name('checkout.store');
 
+
     // Pesanan Customer
     Route::get('/pesanan', [CustomerOrderController::class, 'index'])
         ->name('orders.index');
 
     Route::get('/pesanan/{order}', [CustomerOrderController::class, 'show'])
         ->name('orders.show');
+
 });
 
-// Route Admin
+
+// ==========================================
+// ROUTES ADMIN
+// ==========================================
+
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'role:admin'])
     ->group(function () {
 
+        // Dashboard Admin
+        Route::get('/', [DashboardController::class, 'index'])
+            ->name('dashboard');
+
+
+        // Kategori
         Route::get('/categories', [CategoryController::class, 'index'])
             ->name('categories.index');
 
@@ -86,6 +119,26 @@ Route::prefix('admin')
         Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])
             ->name('categories.destroy');
 
+
+        // Produk Admin
         Route::resource('products', AdminProductController::class)
             ->except('show');
+
+
+        // ==================================
+        // TRANSAKSI ADMIN (M7.4)
+        // ==================================
+
+        Route::get('/orders', [AdminOrderController::class, 'index'])
+            ->name('orders.index');
+
+        Route::get('/orders/{order}', [AdminOrderController::class, 'show'])
+            ->name('orders.show');
+
+        Route::patch('/orders/{order}/confirm', [AdminOrderController::class, 'confirm'])
+            ->name('orders.confirm');
+
+        Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])
+            ->name('orders.status');
+
     });
