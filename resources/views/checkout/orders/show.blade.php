@@ -1,4 +1,4 @@
-@extends('layouts.app') 
+<!-- @extends('layouts.app') 
 @section('title',$order->code) 
 @section('content')<h1>Detail Pesanan {{ $order->code }}</h1> 
 <div class="card"> 
@@ -28,4 +28,4 @@
 <p>Subtotal: Rp{{ number_format($order->subtotal,2,',','.') }}</p> 
 <p>Ongkir: Rp{{ number_format($order->shipping_cost,2,',','.') }}</p> 
 <h3>Total: Rp{{ number_format($order->grand_total,2,',','.') }}</h3> 
-</div>@endsection
+</div>@endsection -->
