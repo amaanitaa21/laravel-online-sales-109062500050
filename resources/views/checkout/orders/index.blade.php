@@ -1,4 +1,4 @@
-@extends('layouts.app') 
+<!-- @extends('layouts.app') 
 @section('title','Pesanan Saya') 
 @section('content')<h1>Pesanan Saya</h1> 
 <div class="table-scroll"><table> 
@@ -22,4 +22,4 @@
 </td> 
 </tr>@endforeach</tbody> 
 </table></div> 
-<div style="margin-top:18px">{{ $orders->links() }}</div>@endsection 
+<div style="margin-top:18px">{{ $orders->links() }}</div>@endsection  -->
