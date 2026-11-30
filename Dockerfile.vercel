@@ -1,0 +1,43 @@
+FROM composer:2 AS vendor
+WORKDIR /app
+COPY . .
+RUN composer install \
+    --no-dev \
+    --prefer-dist \
+    --no-interaction \
+    --no-progress \
+    --optimize-autoloader
+
+FROM dunglas/frankenphp:1-php8.4-bookworm
+
+RUN install-php-extensions \
+    pdo_mysql \
+    pdo_sqlite \
+    intl \
+    zip \
+    opcache
+
+WORKDIR /app
+COPY --from=vendor /app /app
+COPY Caddyfile /etc/caddy/Caddyfile
+
+RUN mkdir -p \
+    storage/framework/cache \
+    storage/framework/sessions \
+    storage/framework/views \
+    storage/logs \
+    bootstrap/cache \
+    database \
+    && touch database/database.sqlite \
+    && APP_ENV=production APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= DB_CONNECTION=sqlite DB_DATABASE=/app/database/database.sqlite php artisan migrate --force \
+    && chmod -R 775 storage bootstrap/cache
+
+ENV APP_ENV=production \
+    APP_DEBUG=false \
+    DB_CONNECTION=sqlite \
+    DB_DATABASE=/app/database/database.sqlite \
+    SESSION_DRIVER=file \
+    CACHE_STORE=file \
+    QUEUE_CONNECTION=sync
+
+CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
