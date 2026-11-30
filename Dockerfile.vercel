@@ -34,4 +34,3 @@ ENV APP_DEBUG=false
 CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"] 
 
 
-
